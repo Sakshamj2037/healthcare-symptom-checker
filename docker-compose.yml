@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: healthai-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - NODE_ENV=production
+      # Insert production API keys here during deployment
+      - MONGODB_URI=
+      - GOOGLE_PLACES_API_KEY=
+      - GEMINI_API_KEY=
+    volumes:
+      - uploads_volume:/usr/src/app/uploads
+    restart: always
+
+  frontend:
+    build: ./frontend
+    container_name: healthai-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: always
+
+volumes:
+  uploads_volume:

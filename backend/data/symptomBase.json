@@ -1,0 +1,223 @@
+[
+  {
+    "keywords": ["back pain", "lower back pain", "spine pain"],
+    "response": {
+      "conditions": ["Muscle Strain", "Herniated Disc", "Sciatica"],
+      "severity": "medium",
+      "precautions": [
+        "Rest in a comfortable position",
+        "Apply heat or cold packs",
+        "Maintain good posture",
+        "Avoid heavy lifting"
+      ],
+      "redFlags": [
+        "Loss of bowel or bladder control",
+        "Numbness or tingling in legs",
+        "Pain worsening at night",
+        "Fever accompanying back pain"
+      ],
+      "disclaimer": "This is a preliminary assessment. Consult a healthcare professional for an accurate diagnosis."
+    }
+  },
+  {
+    "keywords": ["fever", "high temperature", "chills"],
+    "response": {
+      "conditions": ["Viral Infection", "Flu (Influenza)", "Bacterial Infection"],
+      "severity": "medium",
+      "precautions": [
+        "Stay hydrated",
+        "Rest adequately",
+        "Take over-the-counter fever reducers (like Paracetamol/Acetaminophen) as directed",
+        "Monitor temperature regularly"
+      ],
+      "redFlags": [
+        "Fever over 103°F (39.4°C)",
+        "Stiff neck",
+        "Difficulty breathing",
+        "Confusion or extreme lethargy",
+        "Seizures"
+      ],
+      "disclaimer": "This is a preliminary assessment. Consult a healthcare professional if symptoms persist or worsen."
+    }
+  },
+  {
+    "keywords": ["headache", "head pain", "migraine", "throbbing head"],
+    "response": {
+      "conditions": ["Tension Headache", "Migraine", "Dehydration", "Sinus Headache"],
+      "severity": "low",
+      "precautions": [
+        "Rest in a quiet, dark room",
+        "Drink plenty of water",
+        "Apply a cold compress to your forehead or neck",
+        "Limit caffeine and screen time"
+      ],
+      "redFlags": [
+        "Sudden, severe headache ('thunderclap')",
+        "Headache with fever or stiff neck",
+        "Headache after a head injury",
+        "Weakness, numbness, or difficulty speaking"
+      ],
+      "disclaimer": "This is a preliminary assessment. Consult a doctor for chronic or unusually severe headaches."
+    }
+  },
+  {
+    "keywords": ["chest pain", "pain in chest", "tight chest", "chest pressure"],
+    "response": {
+      "conditions": ["Heart Attack (Myocardial Infarction)", "Angina", "Acid Reflux (GERD)", "Muscle Strain", "Pneumonia"],
+      "severity": "high",
+      "precautions": [
+        "Stop all physical activity immediately",
+        "Sit down and try to remain calm",
+        "If prescribed, take nitroglycerin",
+        "Avoid eating or drinking"
+      ],
+      "redFlags": [
+        "Pain radiating to the arm, back, neck, jaw, or stomach",
+        "Shortness of breath",
+        "Cold sweat, dizziness, or lightheadedness",
+        "Nausea or vomiting accompanying chest pain"
+      ],
+      "disclaimer": "Chest pain can be a medical emergency. Seek immediate medical attention or call emergency services right away."
+    }
+  },
+  {
+    "keywords": ["cold", "runny nose", "sneezing", "stuffy nose"],
+    "response": {
+      "conditions": ["Common Cold", "Allergic Rhinitis", "Sinusitis"],
+      "severity": "low",
+      "precautions": [
+        "Get plenty of rest",
+        "Drink warm fluids and stay hydrated",
+        "Use a humidifier or inhale steam",
+        "Wash hands frequently to prevent spreading"
+      ],
+      "redFlags": [
+        "Symptoms lasting more than 10 days without improvement",
+        "Severe sinus pain",
+        "High fever",
+        "Difficulty breathing or wheezing"
+      ],
+      "disclaimer": "This is a preliminary assessment. Most colds resolve on their own, but consult a doctor if symptoms are severe or persistent."
+    }
+  },
+  {
+    "keywords": ["cough", "dry cough", "wet cough", "coughing"],
+    "response": {
+      "conditions": ["Viral Infection (Cold/Flu)", "Bronchitis", "Asthma", "Allergies", "Pneumonia"],
+      "severity": "medium",
+      "precautions": [
+        "Stay hydrated",
+        "Use honey or throat lozenges to soothe the throat",
+        "Inhale steam to clear airways",
+        "Avoid smoke and other irritants"
+      ],
+      "redFlags": [
+        "Coughing up blood or thick, discolored mucus",
+        "Shortness of breath or difficulty breathing",
+        "Chest pain when coughing",
+        "Unexplained weight loss or night sweats"
+      ],
+      "disclaimer": "This is a preliminary assessment. Consult a doctor for severe or chronic coughs."
+    }
+  },
+  {
+    "keywords": ["stomach pain", "abdominal pain", "belly ache", "stomach ache"],
+    "response": {
+      "conditions": ["Indigestion", "Gastroenteritis (Stomach Bug)", "Food Poisoning", "Appendicitis", "Ulcer"],
+      "severity": "medium",
+      "precautions": [
+        "Eat bland, easy-to-digest foods (BRAT diet: Bananas, Rice, Applesauce, Toast)",
+        "Stay hydrated with clear fluids",
+        "Avoid spicy, greasy, or acidic foods",
+        "Use a heating pad on your abdomen"
+      ],
+      "redFlags": [
+        "Severe, unbearable pain",
+        "Pain in the lower right abdomen",
+        "Vomiting blood or dark material",
+        "Bloody or black, tarry stools"
+      ],
+      "disclaimer": "This is a preliminary assessment. Consult a healthcare professional if pain is severe or accompanied by red flag symptoms."
+    }
+  },
+  {
+    "keywords": ["throat pain", "sore throat", "pain swallowing", "scratchy throat"],
+    "response": {
+      "conditions": ["Viral Pharyngitis", "Strep Throat", "Tonsillitis", "Allergies"],
+      "severity": "low",
+      "precautions": [
+        "Gargle with warm salt water",
+        "Drink warm liquids like tea with honey",
+        "Use throat lozenges or hard candies",
+        "Rest your voice"
+      ],
+      "redFlags": [
+        "Difficulty swallowing or breathing",
+        "Severe pain that makes eating/drinking impossible",
+        "High fever",
+        "Swollen lymph nodes or visible pus at the back of the throat"
+      ],
+      "disclaimer": "This is a preliminary assessment. A persistent sore throat may require a medical evaluation to rule out bacterial infection."
+    }
+  },
+  {
+    "keywords": ["dizziness", "lightheaded", "spinning", "vertigo"],
+    "response": {
+      "conditions": ["Dehydration", "Vertigo (BPPV)", "Low Blood Sugar", "Inner Ear Infection", "Low Blood Pressure"],
+      "severity": "medium",
+      "precautions": [
+        "Sit or lie down immediately to prevent falling",
+        "Drink water or have a small snack if you haven't eaten",
+        "Avoid sudden head movements",
+        "Rest until the feeling passes"
+      ],
+      "redFlags": [
+        "Sudden, severe headache",
+        "Difficulty speaking or walking",
+        "Fainting or loss of consciousness",
+        "Chest pain or irregular heartbeat accompanied by dizziness"
+      ],
+      "disclaimer": "This is a preliminary assessment. Frequent or severe dizziness should be evaluated by a healthcare professional."
+    }
+  },
+  {
+    "keywords": ["fatigue", "tiredness", "exhaustion", "weakness"],
+    "response": {
+      "conditions": ["Lack of Sleep", "Anemia", "Thyroid Issues", "Viral Infection", "Depression"],
+      "severity": "low",
+      "precautions": [
+        "Ensure adequate sleep (7-9 hours per night)",
+        "Maintain a balanced diet and stay hydrated",
+        "Engage in light, regular exercise",
+        "Manage stress levels"
+      ],
+      "redFlags": [
+        "Unexplained weight loss",
+        "Difficulty breathing or shortness of breath",
+        "Severe muscle weakness",
+        "Fever or night sweats"
+      ],
+      "disclaimer": "This is a preliminary assessment. Chronic or overwhelming fatigue should be discussed with a doctor."
+    }
+  },
+  {
+    "keywords": ["vomiting", "throwing up", "puking", "nausea"],
+    "response": {
+      "conditions": ["Food Poisoning", "Gastroenteritis (Stomach Bug)", "Motion Sickness", "Migraine", "Pregnancy (Morning Sickness)"],
+      "severity": "medium",
+      "precautions": [
+        "Rest your stomach by not eating solid food for a few hours",
+        "Sip clear fluids slowly to stay hydrated (water, electrolyte solutions)",
+        "Eat bland foods (crackers, toast) once vomiting stops",
+        "Avoid strong odors"
+      ],
+      "redFlags": [
+        "Inability to keep any fluids down for over 24 hours",
+        "Vomiting blood or material that looks like coffee grounds",
+        "Severe headache or stiff neck",
+        "Signs of severe dehydration (extreme thirst, dry mouth, little to no urination)"
+      ],
+      "disclaimer": "This is a preliminary assessment. Seek medical attention for persistent vomiting or signs of dehydration."
+    }
+  }
+]
