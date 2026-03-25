@@ -27,54 +27,67 @@ const processChatMessage = async (req, res) => {
 
         // Feature Toggle: LLM Connected
         if (genAI) {
-            const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash", systemInstruction: SYSTEM_INSTRUCTION });
+            try {
+                const model = genAI.getGenerativeModel({ model: "gemini-flash-latest", systemInstruction: SYSTEM_INSTRUCTION });
 
-            // Re-map the frontend UI history into the strict Gemini API format
-            const formattedHistory = (history || []).map(msg => ({
-                role: msg.sender === 'user' ? 'user' : 'model',
-                parts: [{ text: msg.text }]
-            }));
+                // Re-map the frontend UI history into the strict Gemini API format
+                let formattedHistory = (history || []).map(msg => ({
+                    role: msg.sender === 'user' ? 'user' : 'model',
+                    parts: [{ text: msg.text }]
+                }));
 
-            const chatSession = model.startChat({
-                history: formattedHistory,
-            });
+                // Gemini API strictly requires that the chat history MUST start with a 'user' role
+                // Strip out the frontend's hardcoded initial 'model' greeting if it is the first item
+                if (formattedHistory.length > 0 && formattedHistory[0].role === 'model') {
+                    formattedHistory.shift();
+                }
 
-            const result = await chatSession.sendMessage(message);
-            const responseText = result.response.text();
+                const chatSession = model.startChat({
+                    history: formattedHistory,
+                });
 
-            return res.status(200).json({
-                success: true,
-                reply: responseText
-            });
-        }
+                const result = await chatSession.sendMessage(message);
+                const responseText = result.response.text();
 
-        // Feature Toggle: Offline/Mock Mode (Hackathon sandbox if API key is missing)
-        else {
-            console.log("Gemini Environment Variable not detected - Using localized mock fallback logic.");
-
-            let fallbackReply = "I am a generalized AI health assistant. I can help analyze your symptoms or organize your health vault records.";
-
-            const lowerMsg = message.toLowerCase();
-
-            // Simple fallback intelligence map
-            if (lowerMsg.includes('headache')) {
-                fallbackReply = "For a standard headache, staying hydrated and resting your eyes from screens can help. If it persists or is exceptionally painful, please consult a physician.";
-            } else if (lowerMsg.includes('fever')) {
-                fallbackReply = "A fever indicates your body is fighting off an illness. Resting and drinking fluids is recommended. If your fever exceeds 103°F (39.4°C), seek urgent care immediately.";
-            } else if (lowerMsg.includes('chest') || lowerMsg.includes('pain')) {
-                fallbackReply = "⚠️ **RED FLAG DETECTED:** You mentioned chest pain. Please stop using this application and call emergency services or visit the nearest ER immediately. This could be life-threatening.";
-            } else if (lowerMsg.includes('hello') || lowerMsg.includes('hi')) {
-                fallbackReply = "Hello! I am HealthAI. How can I assist you in managing your wellness today?";
-            }
-
-            // Simulate network latency for realism
-            setTimeout(() => {
                 return res.status(200).json({
                     success: true,
-                    reply: fallbackReply + "\n\n*(Note: Running in sandbox mode. Provide a valid Gemini API key in the backend environment to enable full LLM generation).* "
+                    reply: responseText
+                });
+            } catch (aiError) {
+                console.error("Gemini API Network/Quota Error in Chatbot:", aiError.message);
+                // Fall down to the mock offline fallback intentionally without crashing the user's Node server
+            }
+        }
+
+        // Fallback logic executed if API key is missing OR if the Gemini API request failed above
+        console.log("Using localized mock fallback logic for Chatbot.");
+
+        let fallbackReply = "I am a generalized AI health assistant. I can help analyze your symptoms or organize your health vault records.";
+
+        const lowerMsg = message.toLowerCase();
+
+            // Simple fallback intelligence map
+            if (/\\b(headache|migraine)\\b/.test(lowerMsg)) {
+                fallbackReply = "For a standard headache, staying hydrated and resting your eyes from screens can help. If it persists or is exceptionally painful, please consult a physician.";
+            } else if (/\\b(fever|temperature)\\b/.test(lowerMsg)) {
+                fallbackReply = "A fever indicates your body is fighting off an illness. Resting and drinking fluids is recommended. If your fever exceeds 103°F (39.4°C), seek urgent care immediately.";
+            } else if (/\\b(chest|heart)\\b/.test(lowerMsg)) {
+                fallbackReply = "⚠️ **RED FLAG DETECTED:** You mentioned chest pain or heart issues. Please stop using this application and call emergency services or visit the nearest ER immediately. This could be life-threatening.";
+            } else if (/\\b(pain|hurt|ache)\\b/.test(lowerMsg)) {
+                fallbackReply = "You mentioned experiencing pain. Over-the-counter pain relievers and rest can help manage general pain, but if it is severe, sudden, or worsening, please consult a healthcare professional.";
+            } else if (/\\b(hello|hi|hey)\\b/.test(lowerMsg)) {
+                fallbackReply = "Hello! I am HealthAI. How can I assist you in managing your wellness today?";
+            }
+            // Simulate network latency for realism
+            setTimeout(() => {
+                const sandboxReason = genAI 
+                    ? "API Quota Limit Reached. Running in offline fallback mode."
+                    : "No Gemini API key provided. Running in sandbox mode.";
+                return res.status(200).json({
+                    success: true,
+                    reply: fallbackReply + `\n\n*(Note: ${sandboxReason})* `
                 });
             }, 1200);
-        }
 
     } catch (error) {
         console.error('Error processing Chatbot interaction:', error);

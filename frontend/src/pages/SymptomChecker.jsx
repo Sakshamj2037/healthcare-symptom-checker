@@ -32,18 +32,22 @@ const SymptomChecker = () => {
 
             // Interpret backend output format correctly
             if (data.conditions) {
+                const conditionsArray = Array.isArray(data.conditions) ? data.conditions : [data.conditions];
+                const precautionsArray = Array.isArray(data.precautions) ? data.precautions : (data.precautions ? [data.precautions] : []);
+                const redFlagsArray = Array.isArray(data.redFlags) ? data.redFlags : (data.redFlags ? [data.redFlags] : []);
+                
                 setResults({
-                    possibleConditions: data.conditions.map(cond => ({
-                        name: cond,
-                        severity: data.severity || "low",
-                        precautions: data.precautions || [],
-                        redFlags: data.redFlags || [],
-                        confidence: 90 // optional static confidence
+                    possibleConditions: conditionsArray.map(cond => ({
+                        name: typeof cond === 'string' ? cond : (cond.name || "Unknown Condition"),
+                        severity: (typeof cond !== 'string' && cond.severity) ? cond.severity : (data.severity || "low"),
+                        precautions: precautionsArray,
+                        redFlags: redFlagsArray,
+                        confidence: (typeof cond !== 'string' && cond.confidence !== undefined) ? cond.confidence : 90
                     })),
                     severity: data.severity,
-                    precautions: data.precautions,
-                    redFlags: data.redFlags,
-                    disclaimer: data.disclaimer
+                    precautions: precautionsArray,
+                    redFlags: redFlagsArray,
+                    disclaimer: data.disclaimer || "Disclaimer: This is a preliminary assessment. Please consult a healthcare professional for an accurate diagnosis."
                 });
             } else {
                 setError('Error analyzing symptoms.');
@@ -84,6 +88,14 @@ const SymptomChecker = () => {
                     <textarea
                         value={symptoms}
                         onChange={(e) => setSymptoms(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                if (!loading) {
+                                    handleAnalyze();
+                                }
+                            }
+                        }}
                         style={{
                             width: '100%',
                             height: '140px',
@@ -126,7 +138,7 @@ const SymptomChecker = () => {
                             </button>
                             <button
                                 className="btn"
-                                onClick={() => navigate('/hospitals')}
+                                onClick={() => navigate('/hospitals', { state: { condition: results.possibleConditions[0]?.name || '' } })}
                                 style={{ background: '#EF4444' }}
                             >
                                 Find Nearby Hospital
@@ -197,9 +209,21 @@ const SymptomChecker = () => {
 
                     {/* Disclaimer */}
                     <div style={{ background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.3)', padding: '1.2rem', borderRadius: '12px', marginTop: '1rem' }}>
-                        <p style={{ margin: 0, fontSize: '0.9rem', color: '#FCD34D', lineHeight: 1.5 }}>
-                            <strong>{results.disclaimer.split(':')[0]}:</strong> {results.disclaimer.split(':')[1]}
-                        </p>
+                        {results.disclaimer ? (
+                            <p style={{ margin: 0, fontSize: '0.9rem', color: '#FCD34D', lineHeight: 1.5 }}>
+                                {results.disclaimer.includes(':') ? (
+                                    <>
+                                        <strong>{results.disclaimer.split(':')[0]}:</strong> {results.disclaimer.substring(results.disclaimer.indexOf(':') + 1)}
+                                    </>
+                                ) : (
+                                    <strong>{results.disclaimer}</strong>
+                                )}
+                            </p>
+                        ) : (
+                            <p style={{ margin: 0, fontSize: '0.9rem', color: '#FCD34D', lineHeight: 1.5 }}>
+                                <strong>Disclaimer:</strong> This is a preliminary assessment. Please consult a healthcare professional for an accurate diagnosis.
+                            </p>
+                        )}
                     </div>
 
                 </div>

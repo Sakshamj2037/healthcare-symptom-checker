@@ -1,7 +1,11 @@
+console.log("RUNNING");
 import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { MapPin, Navigation, Star, Activity } from 'lucide-react';
 
 const HospitalFinder = () => {
+    const location = useLocation();
+    const [condition, setCondition] = useState(location.state?.condition || '');
     const [hospitals, setHospitals] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -11,7 +15,8 @@ const HospitalFinder = () => {
         setLoading(true);
         setError('');
         try {
-            const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/hospitals/nearby?lat=${lat}&lng=${lng}`);
+            const queryUrl = `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/hospitals/nearby?lat=${lat}&lng=${lng}${condition ? `&condition=${encodeURIComponent(condition)}` : ''}`;
+            const response = await fetch(queryUrl);
             const data = await response.json();
             if (data.success) {
                 setHospitals(data.data);
@@ -65,7 +70,7 @@ const HospitalFinder = () => {
 
         window.open(`https://www.google.com/maps/dir/?api=1&destination=${destination}${originParam}`, '_blank');
     };
-
+    console.log("Hospitals:", hospitals);
     return (
         <div className="animate-fade-in">
             <h1 className="page-title">Nearby Healthcare Facilities</h1>
@@ -73,16 +78,33 @@ const HospitalFinder = () => {
             <div className="card mb-4" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <p className="text-secondary">Find hospitals, clinics, and pharmacies near your current location.</p>
 
-                <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-                    <button
-                        className="btn"
-                        onClick={handleLocateMe}
-                        disabled={loading}
-                        style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 1, justifyContent: 'center' }}
-                    >
-                        <MapPin size={18} />
-                        {loading ? 'Locating...' : 'Use My Current Location'}
-                    </button>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', width: '100%' }}>
+                    <input
+                        type="text"
+                        value={condition}
+                        onChange={(e) => setCondition(e.target.value)}
+                        placeholder="Condition or Specialty (e.g. Cardiology, Toothache)"
+                        style={{
+                            padding: '0.8rem',
+                            borderRadius: '8px',
+                            border: '1px solid var(--border-color)',
+                            background: 'rgba(15, 23, 42, 0.5)',
+                            color: 'white',
+                            width: '100%',
+                            fontSize: '0.95rem'
+                        }}
+                    />
+                    <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+                        <button
+                            className="btn"
+                            onClick={handleLocateMe}
+                            disabled={loading}
+                            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 1, justifyContent: 'center' }}
+                        >
+                            <MapPin size={18} />
+                            {loading ? 'Locating...' : 'Search Near My Location'}
+                        </button>
+                    </div>
                 </div>
 
                 {error && <p style={{ color: '#EF4444', fontSize: '0.9rem', margin: 0 }}>{error}</p>}
@@ -94,8 +116,7 @@ const HospitalFinder = () => {
                     <p className="text-secondary mt-2">Searching for nearby facilities...</p>
                 </div>
             )}
-
-            {hospitals.length > 0 && (
+            {true && (
                 <div className="grid">
                     {hospitals.map((hospital) => (
                         <div key={hospital.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -128,6 +149,17 @@ const HospitalFinder = () => {
                             <p className="text-secondary" style={{ margin: 0, fontSize: '0.9rem' }}>
                                 {hospital.address}
                             </p>
+
+                            {hospital.recommendedFor && (
+                                <div style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', padding: '0.75rem', borderRadius: '8px', marginTop: '0.5rem' }}>
+                                    <p style={{ margin: 0, fontSize: '0.85rem', color: '#10B981' }}>
+                                        <strong>Best For:</strong> {hospital.specialty}
+                                    </p>
+                                    <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                                        {hospital.recommendedFor}
+                                    </p>
+                                </div>
+                            )}
 
                             <div style={{ marginTop: 'auto', paddingTop: '1rem' }}>
                                 <button

@@ -59,7 +59,24 @@ const analyzeSymptoms = async (req, res) => {
                 details: "No fallback logic available for unrecognized symptoms because the GEMINI_API_KEY environment variable is not configured."
             });
         }
-        res.status(500).json({ error: "An unexpected error occurred during symptom analysis." });
+        
+        // If Gemini API fails (quota exhausted, rate limit, etc.) provide a safety fallback
+        return res.status(200).json({
+            conditions: ["Unrecognized Symptoms"],
+            severity: "unknown",
+            precautions: [
+                "Our AI analysis service is currently experiencing high traffic or quota limits.",
+                "Please rest and monitor your symptoms closely.",
+                "Stay hydrated and avoid strenuous activities until you feel better."
+            ],
+            redFlags: [
+                "Difficulty breathing or shortness of breath",
+                "Severe or worsening pain",
+                "High persistent fever",
+                "Loss of consciousness or severe dizziness"
+            ],
+            disclaimer: "AI service limit reached. This is a generic safety fallback. Please consult a healthcare professional for an accurate diagnosis."
+        });
     }
 };
 

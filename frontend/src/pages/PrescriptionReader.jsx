@@ -192,46 +192,51 @@ const PrescriptionReader = () => {
 
                             <div>
                                 <h4 style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.75rem' }}>
-                                    Identified Medicines
+                                    Identified Medications & Schedules
                                 </h4>
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                                    {results.medicines.map((med, i) => (
-                                        <span key={i} style={{ background: 'var(--primary-color)', padding: '0.5rem 1rem', borderRadius: '30px', fontWeight: 500 }}>
-                                            {med}
-                                        </span>
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1rem' }}>
+                                    {results.medications?.map((med, i) => (
+                                        <div key={i} style={{ display: 'flex', flexDirection: 'column', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-color)', borderRadius: '8px', padding: '1rem' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                                                <h5 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--primary-color)' }}>{med.name}</h5>
+                                                <button 
+                                                    onClick={() => navigate('/reminders', { 
+                                                        state: { prefill: { medicineName: med.name, dosages: med.dosage ? [med.dosage] : [], timings: med.timing ? [med.timing] : [] } } 
+                                                    })}
+                                                    style={{ background: 'rgba(16, 185, 129, 0.2)', border: '1px solid rgba(16, 185, 129, 0.4)', color: '#10B981', cursor: 'pointer', padding: '0.3rem 0.6rem', borderRadius: '20px', display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.8rem', fontWeight: 600, transition: 'all 0.2s' }}
+                                                    onMouseEnter={(e) => { e.currentTarget.style.background = '#10B981'; e.currentTarget.style.color = 'white'; }}
+                                                    onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(16, 185, 129, 0.2)'; e.currentTarget.style.color = '#10B981'; }}
+                                                    title={`Add ${med.name} to Reminders`}
+                                                >
+                                                    <BellPlus size={14} /> Add
+                                                </button>
+                                            </div>
+                                            <div style={{ display: 'flex', gap: '1rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                                                {med.dosage && <span><strong>Dosage:</strong> {med.dosage}</span>}
+                                                {med.timing && <span><strong>Timing:</strong> {med.timing}</span>}
+                                            </div>
+                                        </div>
                                     ))}
-                                </div>
-                            </div>
-
-                            <div style={{ display: 'flex', gap: '1rem' }}>
-                                <div style={{ flex: 1, background: 'rgba(255,255,255,0.03)', padding: '1rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
-                                    <h4 style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', textTransform: 'uppercase', marginBottom: '0.5rem' }}>Dosages Detected</h4>
-                                    <ul style={{ paddingLeft: '1.2rem', margin: 0 }}>
-                                        {results.dosages.length > 0
-                                            ? results.dosages.map((d, i) => <li key={i}>{d}</li>)
-                                            : <li className="text-secondary">None found</li>
-                                        }
-                                    </ul>
-                                </div>
-
-                                <div style={{ flex: 1, background: 'rgba(255,255,255,0.03)', padding: '1rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
-                                    <h4 style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', textTransform: 'uppercase', marginBottom: '0.5rem' }}>Timings Detected</h4>
-                                    <ul style={{ paddingLeft: '1.2rem', margin: 0 }}>
-                                        {results.timings.length > 0
-                                            ? results.timings.map((t, i) => <li key={i}>{t}</li>)
-                                            : <li className="text-secondary">None found</li>
-                                        }
-                                    </ul>
+                                    {(!results.medications || results.medications.length === 0) && (
+                                        <p className="text-secondary">No specific medications identified.</p>
+                                    )}
                                 </div>
                             </div>
 
                             <div style={{ marginTop: 'auto', paddingTop: '1rem' }}>
                                 <button
                                     className="btn"
-                                    onClick={() => navigate('/reminders')}
+                                    onClick={() => navigate('/reminders', {
+                                        state: { prefill: { 
+                                            medicineName: results.medications?.[0]?.name || '', 
+                                            dosages: results.medications?.[0]?.dosage ? [results.medications[0].dosage] : [], 
+                                            timings: results.medications?.[0]?.timing ? [results.medications[0].timing] : [] 
+                                        } }
+                                    })}
                                     style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', background: 'var(--accent-color)' }}
+                                    title="Quick add the first medication"
                                 >
-                                    <BellPlus size={18} /> Add to Reminders
+                                    <BellPlus size={18} /> Add First Medication to Reminders
                                 </button>
                             </div>
 

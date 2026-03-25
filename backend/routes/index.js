@@ -1,7 +1,5 @@
 const express = require('express');
 const router = express.Router();
-
-const { getStatus } = require('../controllers/index');
 const symptomsRouter = require('./symptoms');
 const hospitalsRouter = require('./hospitals');
 const ocrRouter = require('./ocr');
@@ -9,8 +7,12 @@ const remindersRouter = require('./reminders');
 const teleRouter = require('./tele');
 const vaultRouter = require('./vault');
 const chatRouter = require('./chat');
-
-router.get('/status', getStatus);
+router.get('/status', (req, res) => {
+    res.json({
+        status: 'ok',
+        message: 'Backend running'
+    });
+});
 
 router.use('/symptoms', symptomsRouter);
 router.use('/hospitals', hospitalsRouter);

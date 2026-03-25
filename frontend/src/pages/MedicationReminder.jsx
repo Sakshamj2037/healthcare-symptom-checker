@@ -1,16 +1,20 @@
 import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Bell, PlusCircle, Trash2, Clock, CalendarDays, Activity } from 'lucide-react';
 
 const MedicationReminder = () => {
+    const location = useLocation();
+    const prefill = location.state?.prefill;
+
     const [reminders, setReminders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
     // Form State
-    const [showAddForm, setShowAddForm] = useState(false);
-    const [medicineName, setMedicineName] = useState('');
-    const [dosage, setDosage] = useState('');
-    const [timings, setTimings] = useState('');
+    const [showAddForm, setShowAddForm] = useState(!!prefill);
+    const [medicineName, setMedicineName] = useState(prefill?.medicineName || '');
+    const [dosage, setDosage] = useState(prefill?.dosages?.length > 0 ? prefill.dosages.join(', ') : '');
+    const [timings, setTimings] = useState(prefill?.timings?.length > 0 ? prefill.timings.join(', ') : '');
     const [frequency, setFrequency] = useState('Daily');
     const [addLoading, setAddLoading] = useState(false);
 

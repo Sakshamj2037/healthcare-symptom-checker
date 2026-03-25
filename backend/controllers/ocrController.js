@@ -1,4 +1,5 @@
 const Tesseract = require('tesseract.js');
+const { analyzePrescriptionOCR } = require('../utils/gemini');
 
 const extractPrescriptionData = async (req, res) => {
     try {
@@ -16,35 +17,51 @@ const extractPrescriptionData = async (req, res) => {
         const rawText = result.data.text;
 
         // Very Basic Medical Parsing Logic (Regex/Rule-based)
-        // A production scenario would pass rawText to an LLM or use NLP (like Comprehend Medical)
+        let extractedData;
+        try {
+            console.log("Passing raw OCR text to Gemini AI for intelligent extraction...");
+            extractedData = await analyzePrescriptionOCR(rawText);
+        } catch (aiErr) {
+            console.warn("Gemini OCR extraction failed, falling back to basic regex parsing:", aiErr.message);
 
-        // Attempt to match common dosage patterns (e.g., 500mg, 10ml)
-        const dosageRegex = /\b(\d+(?:\.\d+)?\s*(?:mg|g|ml|mcg|UI|IU))\b/gi;
-        const dosagesMatch = rawText.match(dosageRegex) || [];
+            // Enhanced Line-by-Line Regex Parsing for Multiple Medicines
+            const lines = rawText.split('\n').filter(line => line.trim().length > 3);
+            const foundMedications = [];
+            
+            const dosageRegex = /\b(\d+(?:\.\d+)?\s*(?:mg|g|ml|mcg|UI|IU|tabs?|caps?|drops?|teaspoons?|tsp))\b/i;
+            const timingRegex = /\b(daily|twice a day|thrice a day|b\.?i\.?d\.?|t\.?i\.?d\.?|q\.?d\.?|q\.?i\.?d\.?|morning|evening|night|after meals|before meals|1-0-1|0-1-0|1-1-1|0-0-1|1-0-0|SOS)\b/i;
 
-        // Attempt to match common timing frequencies
-        const timingRegex = /\b(daily|twice a day|b\.?i\.?d\.?|t\.?i\.?d\.?|q\.?d\.?|morning|evening|night|after meals)\b/gi;
-        const timingsMatch = rawText.match(timingRegex) || [];
+            lines.forEach(line => {
+                const dosageMatch = line.match(dosageRegex);
+                const timingMatch = line.match(timingRegex);
+                
+                // If a line has a dosage or timing, it's very likely a medication instruction line
+                if (dosageMatch || timingMatch) {
+                    let medName = line;
+                    if (dosageMatch) medName = medName.replace(dosageMatch[0], '');
+                    if (timingMatch) medName = medName.replace(timingMatch[0], '');
+                    
+                    // Clean up punctuation and extra spaces
+                    medName = medName.replace(/[^\w\s-]/g, ' ').trim().replace(/\s+/g, ' ');
+                    
+                    // If the remaining string looks like a valid medicine name, store it
+                    if (medName.length >= 3 && medName.length <= 40) {
+                        foundMedications.push({
+                            name: medName,
+                            dosage: dosageMatch ? dosageMatch[0] : "",
+                            timing: timingMatch ? timingMatch[0] : ""
+                        });
+                    }
+                }
+            });
 
-        // Attempt to match common medicine names from a pre-defined subset for demonstration
-        const commonMeds = ['Amoxicillin', 'Paracetamol', 'Ibuprofen', 'Lisinopril', 'Metformin', 'Azithromycin', 'Omeprazole', 'Amlodipine', 'Levothyroxine', 'Albuterol'];
-        const foundMeds = [];
-
-        commonMeds.forEach(med => {
-            // Create case-insensitive regex for the medicine name
-            const medRegex = new RegExp(`\\b${med}\\b`, 'i');
-            if (medRegex.test(rawText)) {
-                foundMeds.push(med);
-            }
-        });
-
-        // Structure the extracted JSON data
-        const extractedData = {
-            medicines: foundMeds.length > 0 ? foundMeds : ['Could not confidently identify prominent medicine name'],
-            dosages: [...new Set(dosagesMatch)], // remove duplicates
-            timings: [...new Set(timingsMatch)],
-            rawTextSummary: rawText.substring(0, 200).replace(/\n/g, ' ') + '...' // First 200 chars for preview
-        };
+            extractedData = {
+                medications: foundMedications.length > 0 
+                    ? foundMedications 
+                    : [{ name: 'Unrecognized Medication', dosage: '', timing: 'Please verify manually from image' }],
+                rawTextSummary: rawText.substring(0, 200).replace(/\n/g, ' ') + '...'
+            };
+        }
 
         res.status(200).json({
             success: true,
@@ -60,4 +77,5 @@ const extractPrescriptionData = async (req, res) => {
 
 module.exports = {
     extractPrescriptionData
+
 };

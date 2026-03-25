@@ -8,10 +8,10 @@ const generateRoomId = () => {
 
 // Fallback Mock Doctors if disconnected from MongoDB
 const mockDoctors = [
-    { _id: 'd1', name: 'Dr. Sarah Smith', specialty: 'General Practitioner', experience: '15 Years', rating: 4.8, available: true, imageUrl: 'https://api.dicebear.com/7.x/notionists/svg?seed=Sarah' },
-    { _id: 'd2', name: 'Dr. James Chen', specialty: 'Cardiologist', experience: '12 Years', rating: 4.9, available: true, imageUrl: 'https://api.dicebear.com/7.x/notionists/svg?seed=James' },
-    { _id: 'd3', name: 'Dr. Emily Wright', specialty: 'Dermatologist', experience: '8 Years', rating: 4.6, available: false, imageUrl: 'https://api.dicebear.com/7.x/notionists/svg?seed=Emily' },
-    { _id: 'd4', name: 'Dr. Michael Brown', specialty: 'Pediatrician', experience: '20 Years', rating: 5.0, available: true, imageUrl: 'https://api.dicebear.com/7.x/notionists/svg?seed=Michael' }
+    { _id: 'd1', name: 'Dr. SiddhantChakrovarty', specialty: 'General Practitioner', experience: '15 Years', rating: 4.8, available: true, imageUrl: 'https://api.dicebear.com/7.x/notionists/svg?seed=Siddhant' },
+    { _id: 'd2', name: 'Dr. Sumit Kumar', specialty: 'Cardiologist', experience: '12 Years', rating: 4.9, available: true, imageUrl: 'https://api.dicebear.com/7.x/notionists/svg?seed=Sumit' },
+    { _id: 'd3', name: 'Dr. Tejav Garg', specialty: 'Dermatologist', experience: '8 Years', rating: 4.6, available: false, imageUrl: 'https://api.dicebear.com/7.x/notionists/svg?seed=Tejav' },
+    { _id: 'd4', name: 'Dr. Subhankar Saha', specialty: 'Pediatrician', experience: '20 Years', rating: 5.0, available: true, imageUrl: 'https://api.dicebear.com/7.x/notionists/svg?seed=Subhankar' }
 ];
 
 // @desc    Get list of all doctors
